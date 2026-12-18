@@ -5,7 +5,10 @@
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
-    "scheme": "omegaportfoliotracker",
+    "scheme": [
+      "omegaportfoliotracker",
+      "com.googleusercontent.apps.616641120609-09dlq3gmf5g1sugpmuenomk45o3osmng"
+    ],
     "userInterfaceStyle": "dark",
     "newArchEnabled": true,
     "ios": {
@@ -63,7 +66,7 @@
       "eas": {
         "projectId": "f035d4b6-e0c2-467f-9989-81b67ac49fa7"
       },
-      "googleIosClientId": ""
+      "googleIosClientId": "616641120609-09dlq3gmf5g1sugpmuenomk45o3osmng.apps.googleusercontent.com"
     },
     "owner": "92labs320",
     "runtimeVersion": {

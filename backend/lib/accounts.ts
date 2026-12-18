@@ -163,7 +163,8 @@ export function providerConfig(): ProviderConfig {
       .filter(Boolean);
   return {
     appleAudiences: list(process.env.APPLE_BUNDLE_IDS || 'com.92labs.omegaportfolio,host.exp.Exponent'),
-    googleAudiences: list(process.env.GOOGLE_CLIENT_IDS),
+    // The iOS client ID is public (it ships in the app); GOOGLE_CLIENT_IDS can add or replace IDs.
+    googleAudiences: list(process.env.GOOGLE_CLIENT_IDS || '616641120609-09dlq3gmf5g1sugpmuenomk45o3osmng.apps.googleusercontent.com'),
   };
 }
 
