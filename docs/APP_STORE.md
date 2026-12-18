@@ -24,7 +24,7 @@ Everything to paste into App Store Connect for version 1.0.0. Primary language: 
 
 ## Promotional text (170 max)
 
-Track crypto and stocks in one place. Live prices, real profit and loss, no account and no ads. Your data stays on your iPhone.
+Track crypto and stocks in one place. Live prices, real profit and loss, no ads. Use it without an account, or sign in to sync your devices.
 
 ## Description
 
@@ -45,10 +45,11 @@ YOUR PORTFOLIO
 • Crypto and stocks side by side
 
 PRIVATE BY DESIGN
-• No account, no sign-up, no email
+• Account optional: use Omega without signing up
+• Sign in with Apple, Google or email to sync across devices
 • No ads, no analytics, no tracking
 • Data stored on your iPhone, works offline
-• Optional anonymous cloud backup you can delete anytime
+• Face ID lock, and delete your data or account anytime
 • Export your transactions as CSV
 
 Omega is a tracking tool only. It is not a broker or an exchange, it never connects to your accounts, and it does not provide financial advice. Market data from CoinGecko and Finnhub may be delayed.
@@ -81,9 +82,10 @@ How to test:
    tap "Use current price", then Add.
 3. The Portfolio tab shows the position with live value and profit/loss.
    Tap the position to edit or delete transactions.
-4. Settings > Cloud backup is optional and anonymous (no account): it
-   copies transactions to our server, linked only to a random key stored
-   in the iOS Keychain. "Delete cloud backup" removes it.
+4. Without an account, Settings > Data > Cloud backup is optional and
+   anonymous: it is linked only to a random key stored in the iOS
+   Keychain. "Delete cloud backup" removes it.
+5. Settings > Security turns on the Face ID lock.
 
 The app does not trade, hold or transfer assets, does not connect to any
 brokerage or exchange account, and does not give financial advice.
