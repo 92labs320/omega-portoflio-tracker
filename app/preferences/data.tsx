@@ -5,6 +5,7 @@ import { useFocusEffect, useRouter } from 'expo-router';
 import { Group, NavRow, SettingsPage } from '@/components/settings/SettingsUI';
 import { Colors } from '@/constants/Colors';
 import { wipeLocalData } from '@/lib/db';
+import { getAccount, type Account } from '@/lib/auth';
 import { formatDateTime } from '@/lib/format';
 import { deleteCloudData, getLastSync, isCloudAvailable, isSyncEnabled, setSyncEnabled } from '@/lib/sync';
 import type { Transaction } from '@/lib/types';
@@ -41,8 +42,10 @@ export default function DataSettings() {
   const [enabled, setEnabled] = useState(false);
   const [lastSync, setLastSync] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const [account, setAccount] = useState<Account | null>(null);
 
   const refreshState = useCallback(async () => {
+    setAccount(await getAccount());
     setEnabled(await isSyncEnabled());
     setLastSync(await getLastSync());
   }, []);
@@ -123,7 +126,9 @@ export default function DataSettings() {
   const eraseLocal = () =>
     Alert.alert(
       'Erase all data on this iPhone?',
-      enabled
+      account
+        ? 'Every transaction on this device will be removed. They stay in your account and come back on the next sync. Delete your account to remove everything.'
+        : enabled
         ? 'Every transaction on this device will be removed. Your cloud backup is not affected and will be restored on the next sync. Turn off and delete the backup first to remove everything.'
         : 'Every transaction on this device will be permanently removed. This cannot be undone.',
       [
@@ -160,7 +165,18 @@ export default function DataSettings() {
         <NavRow icon="file-export-outline" label="Export transactions (CSV)" onPress={exportCsv} />
       </Group>
 
-      {cloud ? (
+      {cloud && account ? (
+        <Group title="Cloud sync" footer="Your transactions sync with your Omega account.">
+          <NavRow
+            icon="account-circle-outline"
+            label={account.email || 'Omega account'}
+            detail={syncError ? `Last attempt failed · ${syncError}` : `Last sync: ${formatDateTime(lastSync)}`}
+            onPress={() => router.push('/preferences/account')}
+          />
+        </Group>
+      ) : null}
+
+      {cloud && !account ? (
         <Group
           title="Cloud backup"
           footer="Anonymous: linked to a key stored in your iPhone’s Keychain. No account, email or name."
@@ -196,7 +212,7 @@ export default function DataSettings() {
       ) : null}
 
       <Group title="Danger zone">
-        {cloud ? <NavRow icon="cloud-remove-outline" label="Delete cloud backup" onPress={deleteCloud} destructive /> : null}
+        {cloud && !account ? <NavRow icon="cloud-remove-outline" label="Delete cloud backup" onPress={deleteCloud} destructive /> : null}
         <NavRow icon="delete-outline" label="Erase data on this iPhone" onPress={eraseLocal} destructive />
       </Group>
     </SettingsPage>

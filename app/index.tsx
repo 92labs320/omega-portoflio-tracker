@@ -3,13 +3,16 @@ import { StyleSheet, Text, View } from 'react-native';
 import { useRouter } from 'expo-router';
 
 import { Colors } from '@/constants/Colors';
+import { isOnboarded } from '@/lib/auth';
 
 export default function Index() {
   const router = useRouter();
 
   useEffect(() => {
+    // First launch: show the welcome / sign-in screen. Afterwards, go straight to Home.
+    const onboarded = isOnboarded().catch(() => true);
     const timeout = setTimeout(() => {
-      router.replace('/(tabs)');
+      onboarded.then((done) => router.replace(done ? '/(tabs)' : '/welcome'));
     }, 1200);
 
     return () => clearTimeout(timeout);

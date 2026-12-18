@@ -4,6 +4,7 @@ import { StatusBar } from 'expo-status-bar';
 
 import { AppLock } from '@/components/AppLock';
 import { Colors } from '@/constants/Colors';
+import { checkSession } from '@/lib/auth';
 import { isSyncEnabled } from '@/lib/sync';
 import { useOtaUpdates } from '@/hooks/useOtaUpdates';
 import { useCurrencyStore } from '@/store/currencyStore';
@@ -30,6 +31,7 @@ export default function RootLayout() {
       }
       useCurrencyStore.getState().load().catch(() => {});
       usePrefsStore.getState().load().catch(() => {});
+      await checkSession().catch(() => {});
       if (await isSyncEnabled().catch(() => false)) {
         sync().catch(() => {});
       }
@@ -51,6 +53,8 @@ export default function RootLayout() {
         <Stack.Screen name="asset/[key]" />
         <Stack.Screen name="import" options={{ presentation: 'modal' }} />
         <Stack.Screen name="preferences" />
+        <Stack.Screen name="welcome" options={{ animation: 'fade', gestureEnabled: false }} />
+        <Stack.Screen name="auth/email" />
       </Stack>
       <AppLock />
     </>

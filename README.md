@@ -82,12 +82,25 @@ Inscris-toi sur https://finnhub.io/register et copie ta clé API. Sans clé, l'a
 3. **Environment Variables** :
    - `DATABASE_URL` = la chaîne Neon
    - `FINNHUB_API_KEY` = ta clé Finnhub
+   - `GOOGLE_CLIENT_IDS` = l'ID client iOS Google (`xxxx.apps.googleusercontent.com`), pour « Continue with Google »
+   - `RESEND_API_KEY` = ta clé Resend, pour « Continue with email » (code à 6 chiffres)
+   - `EMAIL_FROM` = l'expéditeur, par exemple `Omega <login@ton-domaine.com>` (domaine vérifié dans Resend)
+   - Sign in with Apple ne demande aucune variable. Chaque bouton n'apparaît dans l'app que si sa variable est remplie.
 4. Nomme le projet **omega-portfolio** pour obtenir `https://omega-portoflio-tracker-backend.vercel.app`, puis clique **Deploy**.
 5. Vérifie :
    - `https://omega-portoflio-tracker-backend.vercel.app/api/health` doit répondre `{"ok":true,...}`
    - `https://omega-portoflio-tracker-backend.vercel.app/privacy` doit afficher la politique de confidentialité
 
 Domaine de production actuel : `omega-portoflio-tracker-backend.vercel.app` (déjà configuré dans `eas.json`, `constants/Config.ts` et `docs/APP_STORE.md`). La branche de production Vercel doit suivre `expo-app`.
+
+### Connexion optionnelle (Apple, Google, e-mail)
+
+L'écran d'accueil propose Apple, Google et e-mail, ou « Continue without account ». Un compte synchronise le portefeuille entre appareils ; sans compte, rien ne change.
+
+- **Apple** : `ios.usesAppleSignIn` est activé dans `app.json`, EAS ajoute la capacité au prochain build.
+- **Google** : dans https://console.cloud.google.com, crée un ID client OAuth de type **iOS** avec le bundle ID `com.92labs.omegaportfolio`. Mets l'ID dans `app.json` (`extra.googleIosClientId`) et son « iOS URL scheme » (`com.googleusercontent.apps.xxxx`) dans `scheme`, puis dans `GOOGLE_CLIENT_IDS` sur Vercel. Nouveau build nécessaire.
+- **E-mail** : compte https://resend.com, domaine vérifié, puis `RESEND_API_KEY` et `EMAIL_FROM` sur Vercel.
+- Les tables `accounts`, `identities`, `sessions` et `email_codes` sont créées automatiquement par l'API (aussi dans `db/schema.sql`).
 
 ### 4. Variables locales de l'app
 

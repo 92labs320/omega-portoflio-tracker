@@ -63,12 +63,16 @@ First release.
 
 ## App Review information
 
-- Sign-in required: **No** (no account in the app)
+- Sign-in required: **No** (an account is optional: "Continue without account" on the first screen)
 - Contact: Djoko, 92labs320@gmail.com, your phone number
 - Notes for the reviewer:
 
 ```
-Omega is a manual portfolio tracker. No login is required.
+Omega is a manual portfolio tracker. Signing in is optional: tap
+"Continue without account" on the first screen to use every feature.
+Sign in with Apple, Google or an email code only syncs the portfolio
+across devices. Settings > Account > Delete account deletes the account
+and its data.
 
 How to test:
 1. Home and Markets tabs show live crypto prices from CoinGecko (top 250).
@@ -88,13 +92,15 @@ No ads, no tracking, no in-app purchases.
 
 ## App Privacy ("nutrition label")
 
-Answer **Yes, we collect data** (because of the optional cloud backup), then declare only:
+Answer **Yes, we collect data** (because of the optional account and cloud backup), then declare only:
 
 | Data type | Purpose | Linked to user? | Used for tracking? |
 |---|---|---|---|
-| Financial Info → Other Financial Info | App Functionality | **No** | **No** |
+| Contact Info → Email Address | App Functionality | **Yes** | **No** |
+| Identifiers → User ID | App Functionality | **Yes** | **No** |
+| Financial Info → Other Financial Info | App Functionality | **Yes** | **No** |
 
-Everything else (contact info, identifiers, usage data, diagnostics, location…) → not collected.
+Everything else (usage data, diagnostics, location…) → not collected.
 Tracking: **No**. The app does not use the IDFA and does not show the App Tracking Transparency prompt.
 
 ## Export compliance
@@ -110,7 +116,7 @@ Required: **6.9" display** (iPhone 16/17 Pro Max, 1320 × 2868). App Store Conne
 3. Portfolio — total worth, P&L and allocation chart (with 4–5 sample transactions)
 4. Asset detail — transactions and average cost
 5. Add Transaction — coin search and form
-6. Settings — "No account · your data stays yours"
+6. Welcome — sign in with Apple, Google or email, or continue without account
 
 Take them on a real iPhone running the TestFlight build (side button + volume up). Use realistic but personal-data-free transactions, and never show placeholder prices.
 
@@ -119,7 +125,7 @@ Take them on a real iPhone running the TestFlight build (side button + volume up
 - No mock or placeholder prices anywhere: if a provider is down the app says so.
 - No dead buttons: every tappable element opens a real screen, URL or action.
 - Custom Omega icon and splash (the Expo placeholders were removed).
-- No login screens, no empty account fields.
+- Sign-in is optional, offers Sign in with Apple (Guideline 4.8), and the account can be deleted in-app (Guideline 5.1.1(v)).
 - Ads SDK removed: no ATT prompt, simpler privacy label.
-- Data deletion available in-app (Guideline 5.1.1(v) spirit even without accounts).
+- Data deletion available in-app, with or without an account.
 - Clear "not a broker / not financial advice" wording in-app and in the description (Guideline 3.2.1 / 5.1 financial apps).

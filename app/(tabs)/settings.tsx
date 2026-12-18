@@ -7,6 +7,7 @@ import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { NavRow, type IconName } from '@/components/settings/SettingsUI';
 import { Colors } from '@/constants/Colors';
+import { getAccount, type Account } from '@/lib/auth';
 import { lockSupport } from '@/lib/biometrics';
 import { formatDateTime } from '@/lib/format';
 import { getLastSync, isCloudAvailable, isSyncEnabled } from '@/lib/sync';
@@ -24,9 +25,11 @@ export default function SettingsScreen() {
 
   const [backup, setBackup] = useState<{ on: boolean; last: string | null }>({ on: false, last: null });
   const [lockLabel, setLockLabel] = useState('Face ID');
+  const [account, setAccount] = useState<Account | null>(null);
   useFocusEffect(
     useCallback(() => {
       (async () => {
+        setAccount(await getAccount());
         setBackup({ on: await isSyncEnabled(), last: await getLastSync() });
         setLockLabel((await lockSupport()).label);
       })().catch(() => {});
@@ -37,7 +40,9 @@ export default function SettingsScreen() {
   const assetCount = holdings.filter((h) => h.quantity > 0).length;
   const version = Constants.expoConfig?.version ?? '1.0.0';
 
+  const accountHref: Href = account ? '/preferences/account' : { pathname: '/welcome', params: { from: 'settings' } };
   const items: { icon: IconName; label: string; value?: string; href: Href }[] = [
+    { icon: 'account-circle-outline', label: 'Account', value: account ? account.email || 'Signed in' : 'Sign in', href: accountHref },
     { icon: 'cog-outline', label: 'General', value: currency, href: '/preferences/general' },
     { icon: 'briefcase-outline', label: 'Portfolio', href: '/preferences/portfolio' },
     { icon: 'lock-outline', label: 'Security', value: appLock ? `${lockLabel} on` : 'Off', href: '/preferences/security' },
@@ -53,14 +58,20 @@ export default function SettingsScreen() {
 
       <ScrollView contentContainerStyle={{ paddingBottom: 40 }} showsVerticalScrollIndicator={false}>
         {/* Status card */}
-        <Pressable style={styles.hero} onPress={() => router.push('/preferences/data')} accessibilityRole="button">
+        <Pressable
+          style={styles.hero}
+          onPress={() => router.push(account ? '/preferences/account' : '/preferences/data')}
+          accessibilityRole="button"
+        >
           <View style={styles.heroTop}>
             <View style={styles.logo}>
               <Text style={styles.logoText}>Ω</Text>
             </View>
             <View style={{ flex: 1 }}>
               <Text style={styles.heroTitle}>Omega</Text>
-              <Text style={styles.heroSub}>No account · your data stays on your iPhone</Text>
+              <Text style={styles.heroSub} numberOfLines={1}>
+                {account ? account.email || 'Signed in' : 'No account · your data stays on your iPhone'}
+              </Text>
             </View>
           </View>
           <View style={styles.stats}>
@@ -75,7 +86,9 @@ export default function SettingsScreen() {
             <View style={[styles.stat, { flex: 1.6 }]}>
               <View style={styles.backupRow}>
                 <View style={[styles.dot, { backgroundColor: backup.on ? Colors.green : Colors.textTertiary }]} />
-                <Text style={styles.statValue}>{isCloudAvailable() && backup.on ? 'Backed up' : 'Backup off'}</Text>
+                <Text style={styles.statValue}>
+                  {isCloudAvailable() && backup.on ? (account ? 'Synced' : 'Backed up') : 'Backup off'}
+                </Text>
               </View>
               <Text style={styles.statLabel} numberOfLines={1}>
                 {backup.on && backup.last ? formatDateTime(backup.last) : 'Tap to set up'}

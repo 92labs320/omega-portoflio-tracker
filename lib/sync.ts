@@ -13,6 +13,13 @@ import {
 } from './db';
 import type { Transaction } from './types';
 
+/** Session token of the signed-in account (see lib/auth.ts). Kept here so sync has no import cycle. */
+export const ACCOUNT_TOKEN_KEY = 'omega.account_token.v1';
+
+export async function getAccountToken(): Promise<string | null> {
+  return SecureStore.getItemAsync(ACCOUNT_TOKEN_KEY).catch(() => null);
+}
+
 /**
  * Anonymous cloud backup to Neon through the Omega API (backend/).
  * No account: the device holds a random 256-bit secret in the iOS Keychain.
@@ -41,6 +48,8 @@ async function getDeviceSecret(): Promise<string> {
 
 export async function isSyncEnabled(): Promise<boolean> {
   if (!isCloudAvailable()) return false;
+  // A signed-in account always syncs.
+  if (await getAccountToken()) return true;
   return (await getKv(KV_ENABLED)) === '1';
 }
 
@@ -54,8 +63,22 @@ export async function getLastSync(): Promise<string | null> {
   return getKv(KV_LAST);
 }
 
-async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
-  const secret = await getDeviceSecret();
+/** Error from the Omega API, with its HTTP status. */
+export class ApiError extends Error {
+  constructor(
+    public status: number,
+    message: string,
+  ) {
+    super(message);
+  }
+}
+
+/**
+ * Calls the Omega API. The bearer is the account's session token when signed in,
+ * otherwise the anonymous device secret. Pass `bearer: null` for unauthenticated calls.
+ */
+export async function api<T>(path: string, init: RequestInit = {}, bearer?: string | null): Promise<T> {
+  const secret = bearer === undefined ? ((await getAccountToken()) ?? (await getDeviceSecret())) : bearer;
   const controller = new AbortController();
   const timer = setTimeout(() => controller.abort(), 15000);
   try {
@@ -64,13 +87,19 @@ async function api<T>(path: string, init: RequestInit = {}): Promise<T> {
       signal: controller.signal,
       headers: {
         'Content-Type': 'application/json',
-        Authorization: `Bearer ${secret}`,
+        ...(secret ? { Authorization: `Bearer ${secret}` } : {}),
         ...(init.headers ?? {}),
       },
     });
     if (!res.ok) {
       const body = await res.text().catch(() => '');
-      throw new Error(`API ${res.status}${body ? `: ${body.slice(0, 120)}` : ''}`);
+      let message = '';
+      try {
+        message = (JSON.parse(body) as { error?: string }).error ?? '';
+      } catch {
+        // not JSON
+      }
+      throw new ApiError(res.status, message || `API ${res.status}${body ? `: ${body.slice(0, 120)}` : ''}`);
     }
     return (await res.json()) as T;
   } finally {

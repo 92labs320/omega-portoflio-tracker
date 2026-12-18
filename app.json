@@ -15,7 +15,8 @@
         "ITSAppUsesNonExemptEncryption": false,
         "CFBundleDevelopmentRegion": "en",
         "NSFaceIDUsageDescription": "Omega uses Face ID to unlock your portfolio."
-      }
+      },
+      "usesAppleSignIn": true
     },
     "android": {
       "adaptiveIcon": {
@@ -45,7 +46,9 @@
         {
           "faceIDPermission": "Omega uses Face ID to unlock your portfolio."
         }
-      ]
+      ],
+      "expo-web-browser",
+      "expo-apple-authentication"
     ],
     "experiments": {
       "typedRoutes": true
@@ -54,12 +57,13 @@
       "ios",
       "android"
     ],
-    "description": "Track your crypto and stock portfolio. Live prices, manual transactions, real profit and loss. No account required.",
+    "description": "Track your crypto and stock portfolio. Live prices, manual transactions, real profit and loss. Account optional.",
     "extra": {
       "router": {},
       "eas": {
         "projectId": "f035d4b6-e0c2-467f-9989-81b67ac49fa7"
-      }
+      },
+      "googleIosClientId": ""
     },
     "owner": "92labs320",
     "runtimeVersion": {
