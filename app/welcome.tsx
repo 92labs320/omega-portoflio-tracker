@@ -72,97 +72,102 @@ export default function Welcome() {
         </Pressable>
       ) : null}
 
-      <View style={styles.top}>
-        <View style={styles.logo}>
-          <Text style={styles.logoText}>Ω</Text>
+      <View style={styles.block}>
+        <View style={styles.top}>
+          <View style={styles.logo}>
+            <Text style={styles.logoText}>Ω</Text>
+          </View>
+          <Text style={styles.title}>{from === 'settings' ? 'Sign in to Omega' : 'Welcome to Omega'}</Text>
+          <Text style={styles.subtitle}>Track crypto and stocks in one place, with live prices and real profit and loss.</Text>
+
+          <View style={styles.perks}>
+            {[
+              ['cloud-check-outline', 'Your portfolio backed up and synced'],
+              ['cellphone-link', 'Same portfolio on all your devices'],
+              ['shield-lock-outline', 'Tracking only: never connects to your accounts'],
+            ].map(([icon, text]) => (
+              <View key={text} style={styles.perk}>
+                <MaterialCommunityIcons name={icon as Icon} size={20} color={Colors.accent} />
+                <Text style={styles.perkText}>{text}</Text>
+              </View>
+            ))}
+          </View>
         </View>
-        <Text style={styles.title}>{from === 'settings' ? 'Sign in to Omega' : 'Welcome to Omega'}</Text>
-        <Text style={styles.subtitle}>Track crypto and stocks in one place, with live prices and real profit and loss.</Text>
 
-        <View style={styles.perks}>
-          {[
-            ['cloud-check-outline', 'Your portfolio backed up and synced'],
-            ['cellphone-link', 'Same portfolio on all your devices'],
-            ['shield-lock-outline', 'Tracking only: never connects to your accounts'],
-          ].map(([icon, text]) => (
-            <View key={text} style={styles.perk}>
-              <MaterialCommunityIcons name={icon as Icon} size={20} color={Colors.accent} />
-              <Text style={styles.perkText}>{text}</Text>
-            </View>
-          ))}
-        </View>
-      </View>
+        <View style={styles.bottom}>
+          {methods === null ? (
+            <ActivityIndicator color={Colors.accent} style={{ marginVertical: 24 }} />
+          ) : (
+            <>
+              {methods.apple ? (
+                <AuthButton
+                  icon="apple"
+                  label="Continue with Apple"
+                  variant="white"
+                  loading={busy === 'apple'}
+                  disabled={Boolean(busy)}
+                  onPress={() => run('apple', signInWithApple)}
+                />
+              ) : null}
+              {methods.google ? (
+                <AuthButton
+                  icon="google"
+                  label="Continue with Google"
+                  variant="outline"
+                  loading={busy === 'google'}
+                  disabled={Boolean(busy)}
+                  onPress={() => run('google', signInWithGoogle)}
+                />
+              ) : null}
+              {methods.email ? (
+                <AuthButton
+                  icon="email-outline"
+                  label="Continue with email"
+                  variant="accent"
+                  disabled={Boolean(busy)}
+                  onPress={() =>
+                    router.push({ pathname: '/auth/email', params: from ? { from } : {} })
+                  }
+                />
+              ) : null}
+              {!any ? (
+                <Text style={styles.unavailable}>
+                  Sign-in is not available right now. You can use Omega without an account and sign in later from Settings.
+                </Text>
+              ) : null}
+            </>
+          )}
 
-      <View style={styles.bottom}>
-        {methods === null ? (
-          <ActivityIndicator color={Colors.accent} style={{ marginVertical: 24 }} />
-        ) : (
-          <>
-            {methods.apple ? (
-              <AuthButton
-                icon="apple"
-                label="Continue with Apple"
-                variant="white"
-                loading={busy === 'apple'}
-                disabled={Boolean(busy)}
-                onPress={() => run('apple', signInWithApple)}
-              />
-            ) : null}
-            {methods.google ? (
-              <AuthButton
-                icon="google"
-                label="Continue with Google"
-                variant="outline"
-                loading={busy === 'google'}
-                disabled={Boolean(busy)}
-                onPress={() => run('google', signInWithGoogle)}
-              />
-            ) : null}
-            {methods.email ? (
-              <AuthButton
-                icon="email-outline"
-                label="Continue with email"
-                variant="accent"
-                disabled={Boolean(busy)}
-                onPress={() =>
-                  router.push({ pathname: '/auth/email', params: from ? { from } : {} })
-                }
-              />
-            ) : null}
-            {!any ? (
-              <Text style={styles.unavailable}>
-                Sign-in is not available right now. You can use Omega without an account and sign in later from Settings.
-              </Text>
-            ) : null}
-          </>
-        )}
+          {from !== 'settings' ? (
+            <Pressable onPress={skip} disabled={Boolean(busy)} hitSlop={8} style={styles.skip} accessibilityRole="button">
+              <Text style={styles.skipText}>Continue without account</Text>
+            </Pressable>
+          ) : null}
 
-        {from !== 'settings' ? (
-          <Pressable onPress={skip} disabled={Boolean(busy)} hitSlop={8} style={styles.skip} accessibilityRole="button">
-            <Text style={styles.skipText}>Continue without account</Text>
-          </Pressable>
-        ) : null}
-
-        <Text style={styles.legal}>
-          By continuing, you agree to the{' '}
-          <Text style={styles.link} onPress={() => Linking.openURL(Config.termsUrl)}>
-            Terms
-          </Text>{' '}
-          and{' '}
-          <Text style={styles.link} onPress={() => Linking.openURL(Config.privacyUrl)}>
-            Privacy Policy
+          <Text style={styles.legal}>
+            By continuing, you agree to the{' '}
+            <Text style={styles.link} onPress={() => Linking.openURL(Config.termsUrl)}>
+              Terms
+            </Text>{' '}
+            and{' '}
+            <Text style={styles.link} onPress={() => Linking.openURL(Config.privacyUrl)}>
+              Privacy Policy
+            </Text>
+            .
           </Text>
-          .
-        </Text>
+        </View>
       </View>
     </View>
   );
 }
 
 const styles = StyleSheet.create({
-  screen: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: 24 },
+  // Content and buttons form one block, centred slightly above the middle,
+  // so tall iPhones don't get large empty gaps between them.
+  screen: { flex: 1, backgroundColor: Colors.background, paddingHorizontal: 24, justifyContent: 'center' },
+  block: { marginTop: -24, gap: 40 },
   close: { position: 'absolute', top: 56, right: 20, zIndex: 2 },
-  top: { flex: 1, justifyContent: 'center', alignItems: 'center' },
+  top: { alignItems: 'center' },
   logo: {
     width: 76,
     height: 76,
