@@ -252,7 +252,7 @@ export async function verifyEmailCode(db: Db, rawEmail: unknown, rawCode: unknow
 export const resendSender: EmailSender = async (to, code) => {
   const key = process.env.RESEND_API_KEY;
   if (!key) throw new HttpError(503, 'Email sign-in is not configured');
-  const from = process.env.EMAIL_FROM || 'Omega <onboarding@resend.dev>';
+  const from = process.env.EMAIL_FROM || 'Omega <login@92labs.dev>';
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
     headers: { Authorization: `Bearer ${key}`, 'Content-Type': 'application/json' },

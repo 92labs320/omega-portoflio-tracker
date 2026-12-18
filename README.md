@@ -84,7 +84,7 @@ Inscris-toi sur https://finnhub.io/register et copie ta clé API. Sans clé, l'a
    - `FINNHUB_API_KEY` = ta clé Finnhub
    - `GOOGLE_CLIENT_IDS` (facultatif) : l'ID client iOS Google est déjà la valeur par défaut dans `backend/lib/accounts.ts`
    - `RESEND_API_KEY` = ta clé Resend, pour « Continue with email » (code à 6 chiffres)
-   - `EMAIL_FROM` = l'expéditeur, par exemple `Omega <login@ton-domaine.com>` (domaine vérifié dans Resend)
+   - `EMAIL_FROM` (facultatif) : par défaut `Omega <login@92labs.dev>`, domaine 92labs.dev vérifié dans Resend
    - Sign in with Apple ne demande aucune variable. Chaque bouton n'apparaît dans l'app que si sa variable est remplie.
 4. Nomme le projet **omega-portfolio** pour obtenir `https://omega-portoflio-tracker-backend.vercel.app`, puis clique **Deploy**.
 5. Vérifie :
